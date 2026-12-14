@@ -121,6 +121,7 @@ var activitySortKeys = []string{
 	"cached",
 	"prompt",
 	"generated",
+	"reasoning",
 	"drafted",
 	"draft_acc_per_round",
 	"draft_per_round",

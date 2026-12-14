@@ -46,6 +46,7 @@ var activitySortColumns = map[string]string{
 	// sort as 0, the same value the UI shows as a dash.
 	"draft_acc_per_round": "CASE WHEN draft_rounds > 0 THEN CAST(draft_acc_tokens AS REAL) / draft_rounds ELSE 0 END",
 	"draft_per_round":     "CASE WHEN draft_rounds > 0 THEN CAST(draft_tokens AS REAL) / draft_rounds ELSE 0 END",
+	"reasoning":           "reasoning_tokens",
 	"prompt_ms":           "prompt_ms",
 	"decode_ms":           "decode_ms",
 	"queue_ms":            "queue_ms",

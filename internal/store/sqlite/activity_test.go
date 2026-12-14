@@ -133,13 +133,16 @@ func TestStore_ActivityTimingDurations(t *testing.T) {
 	entries := []store.ActivityLogEntry{
 		// gufo stream capture values: 59ms queue, 55ms KV restore.
 		{Timestamp: time.Unix(100, 0), Model: "m",
-			Tokens: store.TokenMetrics{PromptMs: 7169, DecodeMs: 9806, QueueMs: 59, CacheRestoreMs: 55}},
+			Tokens: store.TokenMetrics{PromptMs: 7169, DecodeMs: 9806, QueueMs: 59, CacheRestoreMs: 55,
+				ReasoningTokens: 1450}},
 		// Warm server: zeros are real measurements, not unknown.
 		{Timestamp: time.Unix(101, 0), Model: "m",
-			Tokens: store.TokenMetrics{PromptMs: 2, DecodeMs: 30, QueueMs: 0, CacheRestoreMs: 0}},
+			Tokens: store.TokenMetrics{PromptMs: 2, DecodeMs: 30, QueueMs: 0, CacheRestoreMs: 0,
+				ReasoningTokens: 0}},
 		// Server that reports none of them.
 		{Timestamp: time.Unix(102, 0), Model: "m",
-			Tokens: store.TokenMetrics{PromptMs: -1, DecodeMs: -1, QueueMs: -1, CacheRestoreMs: -1}},
+			Tokens: store.TokenMetrics{PromptMs: -1, DecodeMs: -1, QueueMs: -1, CacheRestoreMs: -1,
+				ReasoningTokens: -1}},
 	}
 	for _, entry := range entries {
 		if _, err := st.Activity().Insert(ctx, entry); err != nil {
@@ -171,6 +174,7 @@ func TestStore_ActivityTimingDurations(t *testing.T) {
 		"decode_ms":        {-1, 30, 9806},
 		"queue_ms":         {-1, 0, 59},
 		"cache_restore_ms": {-1, 0, 55},
+		"reasoning":        {-1, 0, 1450},
 	}
 	for key, want := range sorts {
 		sorted, err := st.Activity().List(ctx, store.ActivityQuery{Limit: 10, Page: 1, Sort: key, Order: "asc"})
@@ -188,6 +192,8 @@ func TestStore_ActivityTimingDurations(t *testing.T) {
 				got = sorted.Data[i].Tokens.QueueMs
 			case "cache_restore_ms":
 				got = sorted.Data[i].Tokens.CacheRestoreMs
+			case "reasoning":
+				got = sorted.Data[i].Tokens.ReasoningTokens
 			}
 			if got != w {
 				t.Errorf("sort %s asc row %d = %d, want %d", key, i, got, w)

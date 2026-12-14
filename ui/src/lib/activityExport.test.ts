@@ -33,6 +33,7 @@ function entry(overrides: Partial<ActivityLogEntry> = {}): ActivityLogEntry {
       decode_ms: -1,
       queue_ms: -1,
       cache_restore_ms: -1,
+      reasoning_tokens: -1,
       prompt_per_second: -1,
       tokens_per_second: -1,
       ...(overrides.tokens ?? {}),
@@ -78,6 +79,7 @@ describe("summarizeActivity", () => {
       cacheTokens: 0,
       inputTokens: 0,
       outputTokens: 0,
+      reasoningTokens: 0,
       draftTokens: 0,
       draftAccTokens: 0,
       draftRounds: 0,
@@ -122,6 +124,7 @@ describe("summarizeActivity", () => {
           decode_ms: 1200,
           queue_ms: 59,
           cache_restore_ms: 55,
+          reasoning_tokens: 300,
           prompt_per_second: 100,
           tokens_per_second: 25,
         },
@@ -139,6 +142,7 @@ describe("summarizeActivity", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 300,
           tokens_per_second: 75,
         },
@@ -160,6 +164,7 @@ describe("summarizeActivity", () => {
     expect(summary.decodeMs).toBe(1200);
     expect(summary.queueMs).toBe(59);
     expect(summary.cacheRestoreMs).toBe(55);
+    expect(summary.reasoningTokens).toBe(300);
   });
 
   it("weights average speeds by tokens rather than by request", () => {
@@ -177,6 +182,7 @@ describe("summarizeActivity", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 100,
           tokens_per_second: -1,
         },
@@ -193,6 +199,7 @@ describe("summarizeActivity", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 300,
           tokens_per_second: -1,
         },
@@ -221,6 +228,7 @@ describe("summarizeActivity", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 100,
           tokens_per_second: -1,
         },
@@ -237,6 +245,7 @@ describe("summarizeActivity", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 300,
           tokens_per_second: -1,
         },
@@ -262,6 +271,7 @@ describe("summarizeActivity", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 100,
           tokens_per_second: -1,
         },
@@ -285,6 +295,7 @@ describe("summarizeActivity", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 999,
           tokens_per_second: -1,
         },
@@ -308,6 +319,7 @@ describe("summarizeActivity", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: -1,
           tokens_per_second: 20,
         },
@@ -324,6 +336,7 @@ describe("summarizeActivity", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 999,
           tokens_per_second: 999,
         },
@@ -356,6 +369,7 @@ describe("activityCellText", () => {
       decode_ms: 9807,
       queue_ms: 18,
       cache_restore_ms: 55,
+      reasoning_tokens: 386,
       prompt_per_second: 123.456,
       tokens_per_second: -1,
     },
@@ -377,6 +391,7 @@ describe("activityCellText", () => {
     expect(activityCellText(row, "draft_per_round")).toBe("2.50");
     expect(activityCellText(row, "prompt_ms")).toBe("7.00s");
     expect(activityCellText(row, "decode_ms")).toBe("9.81s");
+    expect(activityCellText(row, "reasoning")).toBe("386");
     expect(activityCellText(row, "queue_ms")).toBe("18ms");
     expect(activityCellText(row, "cache_restore_ms")).toBe("55ms");
     expect(activityCellText(row, "prompt_speed")).toBe("123.46 t/s");
@@ -395,6 +410,7 @@ describe("activityCellText", () => {
     expect(activityCellText(empty, "drafted")).toBe("-");
     expect(activityCellText(empty, "draft_acc_per_round")).toBe("-");
     expect(activityCellText(empty, "draft_per_round")).toBe("-");
+    expect(activityCellText(empty, "reasoning")).toBe("-");
     expect(activityCellText(empty, "prompt_ms")).toBe("-");
     expect(activityCellText(empty, "decode_ms")).toBe("-");
     expect(activityCellText(empty, "queue_ms")).toBe("-");
@@ -458,6 +474,7 @@ describe("summaryMarkdown", () => {
           decode_ms: 9806.7,
           queue_ms: 1865.4,
           cache_restore_ms: 712.3,
+          reasoning_tokens: 1200,
           prompt_per_second: 412.3,
           tokens_per_second: 48.15,
         },
@@ -472,6 +489,7 @@ describe("summaryMarkdown", () => {
         "| Duration | 41.90s |",
         `| Cached | ${(12480).toLocaleString()} |`,
         `| Prompt | ${(18158).toLocaleString()} (412.30 t/s) |`,
+        "| Reasoning | 1,200 |",
         `| Generated | ${(1904).toLocaleString()} (48.15 t/s) |`,
         "| Drafted | 61.7% 148/240 |",
         "| Accepted/Round | 1.23 |",
@@ -499,6 +517,7 @@ describe("summaryMarkdown", () => {
           decode_ms: 0,
           queue_ms: 0,
           cache_restore_ms: 0,
+          reasoning_tokens: -1,
           prompt_per_second: -1,
           tokens_per_second: -1,
         },
@@ -528,6 +547,7 @@ describe("summaryMarkdown", () => {
           decode_ms: 1200,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 100,
           tokens_per_second: 25,
         },
@@ -545,6 +565,7 @@ describe("summaryMarkdown", () => {
           decode_ms: -1,
           queue_ms: -1,
           cache_restore_ms: -1,
+          reasoning_tokens: -1,
           prompt_per_second: 300,
           tokens_per_second: 75,
         },
@@ -567,6 +588,7 @@ describe("summaryMarkdown", () => {
         "| Duration | 0.00s |",
         "| Cached | 0 |",
         "| Prompt | 0 (unknown) |",
+        "| Reasoning | - |",
         "| Generated | 0 (unknown) |",
         "| Drafted | - |",
         "| Accepted/Round | - |",

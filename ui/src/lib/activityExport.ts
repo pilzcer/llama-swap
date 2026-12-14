@@ -26,6 +26,8 @@ export interface ActivitySummary {
   cacheTokens: number;
   inputTokens: number;
   outputTokens: number;
+  /** Reasoning-token sum over rows that reported one (-1 rows skipped). */
+  reasoningTokens: number;
   draftTokens: number;
   draftAccTokens: number;
   /** Sum over rows that reported a round count; rows without add nothing. */
@@ -67,6 +69,7 @@ export function summarizeActivity(rows: ActivityLogEntry[]): ActivitySummary {
     cacheTokens: 0,
     inputTokens: 0,
     outputTokens: 0,
+    reasoningTokens: 0,
     draftTokens: 0,
     draftAccTokens: 0,
     draftRounds: 0,
@@ -109,6 +112,7 @@ export function summarizeActivity(rows: ActivityLogEntry[]): ActivitySummary {
     summary.cacheTokens += Math.max(0, row.tokens.cache_tokens);
     summary.inputTokens += Math.max(0, row.tokens.input_tokens);
     summary.outputTokens += Math.max(0, row.tokens.output_tokens);
+    summary.reasoningTokens += Math.max(0, row.tokens.reasoning_tokens);
     summary.draftTokens += Math.max(0, row.tokens.draft_tokens);
     summary.draftAccTokens += Math.max(0, row.tokens.draft_acc_tokens);
     // Per-round ratios must use token totals from the same rows as the round
@@ -178,6 +182,8 @@ export function activityCellText(row: ActivityLogEntry, columnId: string): strin
       return row.tokens.input_tokens.toLocaleString();
     case "generated":
       return row.tokens.output_tokens.toLocaleString();
+    case "reasoning":
+      return row.tokens.reasoning_tokens < 0 ? "-" : row.tokens.reasoning_tokens.toLocaleString();
     case "drafted":
       return formatDrafted(row.tokens.draft_tokens, row.tokens.draft_acc_tokens);
     case "draft_acc_per_round":
@@ -248,6 +254,10 @@ export function summaryMarkdown(summary: ActivitySummary): string {
     [
       "Prompt",
       `${summary.inputTokens.toLocaleString()} (${formatSpeed(summary.promptPerSecond)})`,
+    ],
+    [
+      "Reasoning",
+      summary.reasoningTokens > 0 ? summary.reasoningTokens.toLocaleString() : "-",
     ],
     [
       "Generated",
