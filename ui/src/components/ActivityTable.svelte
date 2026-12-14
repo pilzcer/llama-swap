@@ -127,6 +127,7 @@
       { id: "resp_content_type", label: "Content-Type", defaultVisible: false },
       { id: "cached", label: "Cached", defaultVisible: true },
       { id: "prompt", label: "Prompt", defaultVisible: true },
+      { id: "reasoning", label: "Reasoning", defaultVisible: false },
       { id: "generated", label: "Generated", defaultVisible: true },
       { id: "drafted", label: "Drafted", defaultVisible: false },
       { id: "draft_acc_per_round", label: "Accepted/Round", defaultVisible: false },
@@ -479,6 +480,20 @@
         accessorFn: (row) => row.tokens.input_tokens,
         header: () => renderComponent(HeaderLabel, { label: "Prompt", tooltip: "whole prompt, cached tokens included" }),
         cell: ({ row }) => row.original.tokens.input_tokens.toLocaleString(),
+      },
+      {
+        id: "reasoning",
+        accessorFn: (row) => row.tokens.reasoning_tokens,
+        header: () =>
+          renderComponent(HeaderLabel, {
+            label: "Reasoning",
+            tooltip:
+              "generated tokens spent on thinking (OpenAI-style completion_tokens_details.reasoning_tokens; reported by gufo and OpenAI-compatible thinking servers, '-' when the server does not expose it)",
+          }),
+        cell: ({ row }) =>
+          row.original.tokens.reasoning_tokens < 0
+            ? "-"
+            : row.original.tokens.reasoning_tokens.toLocaleString(),
       },
       {
         id: "generated",

@@ -73,6 +73,8 @@ export interface TokenMetrics {
   draft_rounds: number;
   input_tokens: number;
   output_tokens: number;
+  /** Reasoning share of output_tokens (-1 when the server does not report). */
+  reasoning_tokens: number;
   /** Server-reported phase durations in ms (-1 unknown). */
   prompt_ms: number;
   decode_ms: number;
