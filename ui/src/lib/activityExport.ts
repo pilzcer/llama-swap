@@ -69,7 +69,7 @@ export function summarizeActivity(rows: ActivityLogEntry[]): ActivitySummary {
     cacheTokens: 0,
     inputTokens: 0,
     outputTokens: 0,
-    reasoningTokens: 0,
+    reasoningTokens: -1,
     draftTokens: 0,
     draftAccTokens: 0,
     draftRounds: 0,
@@ -112,7 +112,10 @@ export function summarizeActivity(rows: ActivityLogEntry[]): ActivitySummary {
     summary.cacheTokens += Math.max(0, row.tokens.cache_tokens);
     summary.inputTokens += Math.max(0, row.tokens.input_tokens);
     summary.outputTokens += Math.max(0, row.tokens.output_tokens);
-    summary.reasoningTokens += Math.max(0, row.tokens.reasoning_tokens);
+    // A reported zero is a real answer: start the sum at 0 only when the
+    // row (or a previous one) reported, so an all-unreported page stays -1.
+    if (row.tokens.reasoning_tokens >= 0)
+      summary.reasoningTokens = Math.max(0, summary.reasoningTokens) + row.tokens.reasoning_tokens;
     summary.draftTokens += Math.max(0, row.tokens.draft_tokens);
     summary.draftAccTokens += Math.max(0, row.tokens.draft_acc_tokens);
     // Per-round ratios must use token totals from the same rows as the round
@@ -257,7 +260,7 @@ export function summaryMarkdown(summary: ActivitySummary): string {
     ],
     [
       "Reasoning",
-      summary.reasoningTokens > 0 ? summary.reasoningTokens.toLocaleString() : "-",
+      summary.reasoningTokens >= 0 ? summary.reasoningTokens.toLocaleString() : "-",
     ],
     [
       "Generated",

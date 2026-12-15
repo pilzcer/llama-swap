@@ -79,7 +79,7 @@ describe("summarizeActivity", () => {
       cacheTokens: 0,
       inputTokens: 0,
       outputTokens: 0,
-      reasoningTokens: 0,
+      reasoningTokens: -1,
       draftTokens: 0,
       draftAccTokens: 0,
       draftRounds: 0,
@@ -165,6 +165,17 @@ describe("summarizeActivity", () => {
     expect(summary.queueMs).toBe(59);
     expect(summary.cacheRestoreMs).toBe(55);
     expect(summary.reasoningTokens).toBe(300);
+  });
+
+  it("keeps a reported zero reasoning total distinct from unknown", () => {
+    const row = entry();
+    row.tokens.reasoning_tokens = 0;
+
+    expect(activityCellText(row, "reasoning")).toBe("0");
+
+    const summary = summarizeActivity([row, entry()]);
+    expect(summary.reasoningTokens).toBe(0);
+    expect(summaryMarkdown(summary)).toContain("| Reasoning | 0 |");
   });
 
   it("weights average speeds by tokens rather than by request", () => {
@@ -385,13 +396,13 @@ describe("activityCellText", () => {
     expect(activityCellText(row, "resp_content_type")).toBe("text/event-stream");
     expect(activityCellText(row, "cached")).toBe((1024).toLocaleString());
     expect(activityCellText(row, "prompt")).toBe((2048).toLocaleString());
+    expect(activityCellText(row, "reasoning")).toBe("386");
     expect(activityCellText(row, "generated")).toBe((512).toLocaleString());
     expect(activityCellText(row, "drafted")).toBe("50.0% (5/10)");
     expect(activityCellText(row, "draft_acc_per_round")).toBe("1.25");
     expect(activityCellText(row, "draft_per_round")).toBe("2.50");
     expect(activityCellText(row, "prompt_ms")).toBe("7.00s");
     expect(activityCellText(row, "decode_ms")).toBe("9.81s");
-    expect(activityCellText(row, "reasoning")).toBe("386");
     expect(activityCellText(row, "queue_ms")).toBe("18ms");
     expect(activityCellText(row, "cache_restore_ms")).toBe("55ms");
     expect(activityCellText(row, "prompt_speed")).toBe("123.46 t/s");
